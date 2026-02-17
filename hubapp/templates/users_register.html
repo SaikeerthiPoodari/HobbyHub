@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block title %}Register - HobbyHub{% endblock %}
+{% block content %}
+<style>
+  .register-card h2,
+  .register-card h3 {
+    color: #0f172a;
+    font-weight: 700;
+  }
+  .register-card .subtext {
+    color: #475569 !important;
+  }
+  .hobby-option {
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 1px solid var(--muted-border);
+    color: #0f172a;
+    min-height: 110px;
+  }
+  .hobby-option:hover {
+    border-color: rgba(37, 99, 235, 0.45) !important;
+    background: #f8fafc;
+  }
+  .hobby-option input[type="checkbox"] {
+    position: absolute;
+    top: 0.9rem;
+    left: 0.9rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    background-color: #ffffff;
+    border-color: rgba(100, 116, 139, 0.75);
+  }
+  .hobby-option input[type="checkbox"]:checked {
+    background-color: #6366f1;
+    border-color: #6366f1;
+  }
+  .hobby-label-text {
+    color: #0f172a;
+    font-weight: 500;
+  }
+  .hobby-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    text-align: center;
+  }
+  .hobby-icon {
+    color: var(--primary-color);
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+</style>
+
+<div class="row justify-content-center py-4">
+  <div class="col-12 col-lg-9">
+    <div class="card p-4 p-md-5 register-card">
+      <div class="text-center mb-4">
+        <h2>Create Account</h2>
+        <p class="subtext">Sign up and choose hobbies you want to track</p>
+      </div>
+      <form id="register-form" method="POST">{% csrf_token %}
+        <div id="register-non-field-errors" class="alert alert-danger py-2 {% if not form.non_field_errors %}d-none{% endif %}">
+          {% for err in form.non_field_errors %}
+            <div>{{ err }}</div>
+          {% endfor %}
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Username</label>
+            <input class="form-control" name="username" value="{{ form.username.value|default:'' }}" required>
+            <div id="error-username" class="text-danger small mt-1">{% for err in form.username.errors %}<div>{{ err }}</div>{% endfor %}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input class="form-control" type="email" name="email" value="{{ form.email.value|default:'' }}" required>
+            <div id="error-email" class="text-danger small mt-1">{% for err in form.email.errors %}<div>{{ err }}</div>{% endfor %}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Password</label>
+            <input class="form-control" type="password" name="password1" required>
+            <div id="error-password1" class="text-danger small mt-1">{% for err in form.password1.errors %}<div>{{ err }}</div>{% endfor %}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Confirm Password</label>
+            <input class="form-control" type="password" name="password2" required>
+            <div id="error-password2" class="text-danger small mt-1">{% for err in form.password2.errors %}<div>{{ err }}</div>{% endfor %}</div>
+          </div>
+        </div>
+        <div class="mb-3 text-center"><h3 class="mb-1">Choose your hobbies</h3><p class="subtext">Select hobbies you want to track</p></div>
+        <div class="row g-3 mb-4">
+          {% for hobby in hobby_suggestions %}
+          <div class="col-6 col-md-4">
+            <label class="card p-3 h-100 hobby-option">
+              <input type="checkbox" class="form-check-input" name="hobbies" value="{{ hobby }}" {% if hobby in selected_hobbies %}checked{% endif %}>
+              <span class="hobby-visual">
+                {% if hobby == "Reading" %}
+                  <i class="bi bi-book hobby-icon"></i>
+                {% elif hobby == "Movies" %}
+                  <i class="bi bi-film hobby-icon"></i>
+                {% elif hobby == "TV Shows" %}
+                  <i class="bi bi-tv hobby-icon"></i>
+                {% elif hobby == "Music" %}
+                  <i class="bi bi-music-note-beamed hobby-icon"></i>
+                {% elif hobby == "Gaming" %}
+                  <i class="bi bi-controller hobby-icon"></i>
+                {% elif hobby == "Fitness" %}
+                  <i class="bi bi-heart-pulse hobby-icon"></i>
+                {% elif hobby == "Cooking" %}
+                  <i class="bi bi-cup-hot hobby-icon"></i>
+                {% elif hobby == "Travel" %}
+                  <i class="bi bi-airplane hobby-icon"></i>
+                {% elif hobby == "Art / Drawing" %}
+                  <i class="bi bi-palette hobby-icon"></i>
+                {% elif hobby == "Photography" %}
+                  <i class="bi bi-camera hobby-icon"></i>
+                {% elif hobby == "Coding" %}
+                  <i class="bi bi-code-slash hobby-icon"></i>
+                {% elif hobby == "Writing" %}
+                  <i class="bi bi-pencil-square hobby-icon"></i>
+                {% else %}
+                  <i class="bi bi-star hobby-icon"></i>
+                {% endif %}
+                <span class="hobby-label-text">{{ hobby }}</span>
+              </span>
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="d-grid d-md-flex gap-3"><a href="{% url 'login' %}" class="btn btn-outline-primary flex-fill">Back</a><button type="submit" class="btn btn-primary flex-fill">Create Account</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const form = document.getElementById('register-form');
+    if (!form) return;
+
+    const nonField = document.getElementById('register-non-field-errors');
+    const fields = ['username', 'email', 'password1', 'password2'];
+
+    function clearErrors() {
+      if (nonField) {
+        nonField.innerHTML = '';
+        nonField.classList.add('d-none');
+      }
+      fields.forEach((field) => {
+        const el = document.getElementById(`error-${field}`);
+        if (el) el.innerHTML = '';
+      });
+    }
+
+    function addFieldErrors(field, messages) {
+      const target = document.getElementById(`error-${field}`);
+      if (!target) return;
+      target.innerHTML = messages.map((m) => `<div>${m}</div>`).join('');
+    }
+
+    function addNonFieldErrors(messages) {
+      if (!nonField || !messages.length) return;
+      nonField.innerHTML = messages.map((m) => `<div>${m}</div>`).join('');
+      nonField.classList.remove('d-none');
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearErrors();
+
+      try {
+        const response = await fetch(form.action || window.location.href, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          credentials: 'same-origin'
+        });
+
+        const data = await response.json();
+        if (response.ok && data.success) {
+          window.location.href = data.redirect_url || '/dashboard/';
+          return;
+        }
+
+        const errors = data.errors || {};
+        fields.forEach((field) => {
+          if (errors[field]) {
+            addFieldErrors(field, errors[field].map((e) => e.message));
+          }
+        });
+        if (errors.__all__) {
+          addNonFieldErrors(errors.__all__.map((e) => e.message));
+        }
+      } catch (error) {
+        addNonFieldErrors(['Unable to submit right now. Please try again.']);
+      }
+    });
+  })();
+</script>
+{% endblock %}

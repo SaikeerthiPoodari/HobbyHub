@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% block title %}Dashboard - HobbyHub{% endblock %}
+{% block content %}
+<div class="fade-in-up">
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-glow">
+                <div class="card-body p-5">
+                    <h2 class="mb-1" style="color: #6366f1;">Welcome, {{ user.username }}!</h2>
+                    <p class="text-muted mb-3">Here is your hobby activity overview.</p>
+                    <a href="{% url 'profile' %}" class="btn btn-primary"><i class="bi bi-person-circle"></i> View Full Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-12 col-sm-6 col-lg-3 mb-3">
+            <div class="card text-center"><div class="card-body py-4"><h6 class="text-muted mb-2">Total Posts</h6><h2 style="color:#6366f1;font-weight:700;">{{ total_posts }}</h2></div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3 mb-3">
+            <div class="card text-center"><div class="card-body py-4"><h6 class="text-muted mb-2">Total Hobbies</h6><h2 style="color:#ec4899;font-weight:700;">{{ total_hobbies }}</h2></div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3 mb-3">
+            <div class="card text-center"><div class="card-body py-4"><h6 class="text-muted mb-2">Likes Received</h6><h2 style="color:#10b981;font-weight:700;">{{ likes_count }}</h2></div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3 mb-3">
+            <div class="card text-center"><div class="card-body py-4"><h6 class="text-muted mb-2">Followers</h6><h2 style="color:#f59e0b;font-weight:700;">{{ followers_count }}</h2></div></div>
+        </div>
+    </div>
+
+    <!-- TOKENS/ACHIEVEMENTS SECTION -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card p-4" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(236, 72, 153, 0.05) 100%); border: 1px solid rgba(245, 158, 11, 0.3);">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 style="margin: 0; color: #f59e0b;"><i class="bi bi-star-fill"></i> Achievement Tokens</h5>
+                    <span style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 0.35rem 0.75rem; border-radius: 999px; font-weight: 600; font-size: 0.9rem;">
+                        {{ user.user_tokens.count }} Token{{ user.user_tokens.count|pluralize }}
+                    </span>
+                </div>
+
+                {% if user.user_tokens.exists %}
+                <div class="mb-3">
+                    <p class="mb-2" style="color: #cbd5e1; font-weight: 600;">Earned Tokens:</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for token in user.user_tokens.all %}
+                        <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 0.5rem 1rem; border-radius: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="bi bi-trophy-fill"></i> 
+                            <div>
+                                <div style="font-weight: 600; font-size: 0.9rem;">{{ token.get_token_type_display }}</div>
+                                <small style="opacity: 0.9;">Earned {{ token.earned_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="mt-3 pt-3" style="border-top: 1px solid rgba(245, 158, 11, 0.3);">
+                    <p style="color: #cbd5e1; margin-bottom: 1rem;"><strong>Progress to Next Milestone:</strong></p>
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <small style="color: #94a3b8;">10 Hobbies Completed</small>
+                            <div class="progress" style="height: 1.5rem; background: rgba(99, 102, 241, 0.2);">
+                                <div class="progress-bar" style="width: {% if completed_hobbies >= 10 %}100{% else %}{{ completed_hobbies|multiply:10 }}{% endif %}%; background: linear-gradient(90deg, #10b981 0%, #6ee7b7 100%);">
+                                    <span style="font-size: 0.75rem; font-weight: 600;">{{ completed_hobbies }}/10</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <small style="color: #94a3b8;">25 Hobbies Completed</small>
+                            <div class="progress" style="height: 1.5rem; background: rgba(99, 102, 241, 0.2);">
+                                <div class="progress-bar" style="width: {% if completed_hobbies >= 25 %}100{% else %}{{ completed_hobbies|multiply:4 }}{% endif %}%; background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%);">
+                                    <span style="font-size: 0.75rem; font-weight: 600;">{{ completed_hobbies }}/25</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <small style="color: #94a3b8;">50 Hobbies Completed</small>
+                            <div class="progress" style="height: 1.5rem; background: rgba(99, 102, 241, 0.2);">
+                                <div class="progress-bar" style="width: {% if completed_hobbies >= 50 %}100{% else %}{{ completed_hobbies|multiply:2 }}{% endif %}%; background: linear-gradient(90deg, #ec4899 0%, #f472b6 100%);">
+                                    <span style="font-size: 0.75rem; font-weight: 600;">{{ completed_hobbies }}/50</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-12">
+            <h4 class="mb-3">Quick Actions</h4>
+            <div class="d-grid d-sm-flex gap-3">
+                <a href="{% url 'post_create' %}" class="btn btn-primary btn-lg flex-grow-1"><i class="bi bi-plus-lg"></i> Create Post</a>
+                <a href="{% url 'hobby_create' %}" class="btn btn-primary btn-lg flex-grow-1"><i class="bi bi-plus-lg"></i> Add Hobby</a>
+                <a href="{% url 'hobby_list' %}" class="btn btn-outline-light btn-lg flex-grow-1"><i class="bi bi-star-fill"></i> View Hobbies</a>
+                <a href="{% url 'skills:skill_list' %}" class="btn btn-outline-light btn-lg flex-grow-1"><i class="bi bi-arrows-move"></i> Browse Skills</a>
+                <a href="{% url 'skills:my_skills' %}" class="btn btn-outline-light btn-lg flex-grow-1"><i class="bi bi-list-check"></i> My Skills</a>
+                <a href="{% url 'skills:swap_requests' %}" class="btn btn-outline-light btn-lg flex-grow-1"><i class="bi bi-envelope-open"></i> Swap Requests</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIVE CHATS -->
+    <div class="row mb-4">
+        <div class="col-12 col-lg-6">
+            <div class="card p-3">
+                <h5 class="mb-2">Active Chats</h5>
+                <p class="text-muted small mb-3">People you've recently connected with for skill swaps</p>
+                {% if chat_sessions and chat_sessions.count %}
+                <div class="list-group">
+                    {% for session in chat_sessions %}
+                        {% for participant in session.participants.all %}
+                            {% if participant != user %}
+                            <a href="{% url 'chat_room' participant.username %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ participant.username }}</strong>
+                                    <div class="small text-muted">Chat session #{{ session.id }}</div>
+                                </div>
+                                <i class="bi bi-chat-dots-fill"></i>
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                    <p class="text-muted mb-0">No active chats yet. Accept a swap to start chatting.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card p-3">
+                <h5 class="mb-2">Skill Swap Preview</h5>
+                <p class="text-muted small mb-2">Browse recent skills and jump into Skill Swap.</p>
+                {% if skills_preview %}
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    {% for skill in skills_preview %}
+                        <a href="{% url 'skills:skill_list' %}?q={{ skill.name }}" class="badge bg-info text-dark p-2">{{ skill.name }}</a>
+                    {% endfor %}
+                    <a href="{% url 'skills:skill_list' %}" class="btn btn-link ms-2">See all</a>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No skills available yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12 col-lg-7 mb-4 mb-lg-0">
+            <div class="card p-4 h-100">
+                <h5 class="mb-3" style="color:#e2e8f0;">Your Hobbies</h5>
+                {% if user_hobbies %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for hobby in user_hobbies %}<span class="badge bg-secondary p-2">{{ hobby.name }}</span>{% endfor %}
+                </div>
+                {% else %}<p class="text-muted mb-0">No hobbies added yet.</p>{% endif %}
+            </div>
+        </div>
+        <div class="col-12 col-lg-5">
+            <div class="card p-4 h-100">
+                <h5 class="mb-3" style="color:#e2e8f0;">Recent Posts</h5>
+                {% if user_posts %}
+                    {% for post in user_posts|slice:":3" %}
+                    <div class="border rounded p-2 mb-2">
+                        <h6 class="mb-1" style="color:#e2e8f0;">{{ post.title }}</h6>
+                        <small class="text-muted">{{ post.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    {% endfor %}
+                {% else %}<p class="text-muted mb-0">No posts yet.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

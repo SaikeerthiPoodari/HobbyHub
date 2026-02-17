@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}My Hobbies - HobbyHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div><h3 class="mb-1">Your Hobbies</h3><p class="text-muted mb-0">Scrollable list if you have many hobbies</p></div>
+  <a href="{% url 'hobby_create' %}" class="btn btn-primary">Add New Hobby</a>
+</div>
+{% if hobbies %}
+<div class="card p-3" style="max-height: 70vh; overflow-y: auto;"><div class="row g-3">
+  {% for hobby in hobbies %}
+  <div class="col-12 col-md-6 col-lg-4"><div class="card h-100"><div class="card-body">
+    <h5>{{ hobby.name }}</h5><p class="text-muted">{{ hobby.description|truncatewords:25 }}</p>
+    <div class="d-flex gap-2"><a href="{% url 'hobby_tracker' hobby.pk %}" class="btn btn-sm btn-primary flex-fill">Track Items</a></div>
+    <div class="d-flex gap-2 mt-2"><a href="{% url 'hobby_update' hobby.pk %}" class="btn btn-sm btn-outline-light flex-fill">Edit</a><a href="{% url 'hobby_delete' hobby.pk %}" class="btn btn-sm btn-danger flex-fill">Delete</a></div>
+  </div></div></div>
+  {% endfor %}
+</div></div>
+{% else %}<div class="card p-4 text-center"><p class="text-muted mb-0">No hobbies yet.</p></div>{% endif %}
+{% endblock %}

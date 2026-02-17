@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}My Skills{% endblock %}
+{% block content %}
+<div class="container py-4 fade-in-up" style="max-width: 1100px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="mb-1" style="color: var(--primary-color);">My Skills</h2>
+      <p class="text-muted mb-0">Manage what you offer and what you want to learn.</p>
+    </div>
+    <a href="{% url 'skills:add_skill' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Skill</a>
+  </div>
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <div class="card h-100">
+        <div class="card-header"><h5 class="mb-0"><i class="bi bi-hand-thumbs-up"></i> Offered Skills</h5></div>
+        <div class="card-body">
+          {% if offers %}
+            {% for s in offers %}
+              <div class="border rounded p-3 mb-2">
+                <h6 class="mb-1" style="color:#047857;">{{ s.name }}</h6>
+                <p class="text-muted small mb-0">{% if s.description %}{{ s.description }}{% else %}<em>No description provided</em>{% endif %}</p>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted mb-0">You don't offer any skills yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card h-100">
+        <div class="card-header"><h5 class="mb-0"><i class="bi bi-book"></i> Wanted Skills</h5></div>
+        <div class="card-body">
+          {% if wants %}
+            {% for s in wants %}
+              <div class="border rounded p-3 mb-2">
+                <h6 class="mb-1" style="color:#b45309;">{{ s.name }}</h6>
+                <p class="text-muted small mb-0">{% if s.description %}{{ s.description }}{% else %}<em>No description provided</em>{% endif %}</p>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted mb-0">You haven't marked any wanted skills.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

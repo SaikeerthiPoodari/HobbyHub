@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}My Wallet - HobbyHub{% endblock %}
+{% block content %}
+<style>
+  .wallet-shell { max-width: 1200px; margin: 0 auto; }
+  .wallet-hero { background: linear-gradient(135deg, rgba(29,78,216,0.08), rgba(37,99,235,0.03)); border: 1px solid var(--muted-border); border-radius: 0.9rem; padding: 1.3rem; margin-bottom: 1rem; }
+  .wallet-kpi { border: 1px solid var(--muted-border); border-radius: 0.75rem; background: #fff; padding: 1rem; height: 100%; }
+  .wallet-kpi .label { color: var(--muted-color); font-size: 0.82rem; margin-bottom: 0.2rem; }
+  .wallet-kpi .value { margin: 0; font-size: 1.6rem; font-weight: 700; }
+  .wallet-side { position: sticky; top: 90px; }
+  .txn-row { border-bottom: 1px solid var(--muted-border); padding-bottom: .75rem; margin-bottom: .75rem; }
+  .txn-row:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+  @media (max-width: 991px) { .wallet-side { position: static; } }
+</style>
+<div class="wallet-shell fade-in-up">
+  <div class="wallet-hero">
+    <h2 class="mb-1" style="color:var(--primary-color);"><i class="bi bi-wallet2"></i> My Wallet</h2>
+    <p class="text-muted mb-0">Manage HobbyTokens, conversions, and spending history.</p>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-md-6 col-lg-3"><div class="wallet-kpi"><p class="label">Current Tokens</p><p class="value" style="color:#2563eb;">{{ wallet.tokens|default:"0" }}</p></div></div>
+    <div class="col-12 col-md-6 col-lg-3"><div class="wallet-kpi"><p class="label">Wallet Balance</p><p class="value" style="color:#059669;">&#8377;{{ wallet.wallet_balance|floatformat:2 }}</p></div></div>
+    <div class="col-12 col-md-6 col-lg-3"><div class="wallet-kpi"><p class="label">Total Converted</p><p class="value" style="color:#0ea5e9;">&#8377;{{ total_converted|floatformat:2 }}</p></div></div>
+    <div class="col-12 col-md-6 col-lg-3"><div class="wallet-kpi"><p class="label">Total Spent</p><p class="value" style="color:#dc2626;">&#8377;{{ total_spent|floatformat:2 }}</p></div></div>
+  </div>
+  <div class="row g-3">
+    <div class="col-12 col-lg-8">
+      <div class="card mb-3"><div class="card-body">
+        <h5 class="mb-2"><i class="bi bi-arrow-left-right"></i> Convert Tokens</h5>
+        <p class="text-muted small mb-3">Conversion rate: <strong>3 tokens = &#8377;1</strong></p>
+        <div class="d-grid d-md-flex gap-2">
+          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#convertModal">Convert Now</button>
+          <a href="/api/courses/" class="btn btn-success">Browse Courses</a>
+        </div>
+      </div></div>
+      <div class="card mb-3">
+        <div class="card-header"><h5 class="mb-0"><i class="bi bi-book-fill"></i> My Enrolled Courses ({{ enrollments.count }})</h5></div>
+        <div class="card-body">
+          {% if enrollments %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Course</th><th>Price Paid</th><th>Enrolled On</th><th>Status</th></tr></thead>
+                <tbody>
+                  {% for enrollment in enrollments %}
+                  <tr>
+                    <td>{{ enrollment.course.title }}</td>
+                    <td><span class="badge bg-success">&#8377;{{ enrollment.course.price }}</span></td>
+                    <td>{{ enrollment.enrolled_at|date:"M d, Y" }}</td>
+                    <td>{% if enrollment.completed %}<span class="badge bg-success">Completed</span>{% else %}<span class="badge bg-info text-dark">In Progress</span>{% endif %}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="alert alert-info mb-0">No enrolled courses yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card wallet-side">
+        <div class="card-header d-flex justify-content-between align-items-center"><h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Transactions</h5><a href="/api/transactions/" class="small">View all</a></div>
+        <div class="card-body" style="max-height:560px; overflow:auto;">
+          {% if transactions %}
+            {% for txn in transactions %}
+            <div class="txn-row">
+              <div class="d-flex justify-content-between mb-1"><strong>{% if txn.transaction_type == 'EARN' %}Tokens Earned{% elif txn.transaction_type == 'CONVERT' %}Tokens Converted{% elif txn.transaction_type == 'PURCHASE' %}Course Purchased{% else %}Refund{% endif %}</strong><small class="text-muted">{{ txn.timestamp|date:"M d" }}</small></div>
+              <div class="small text-muted">{% if txn.transaction_type == 'EARN' %}+{{ txn.tokens_involved }} tokens{% elif txn.transaction_type == 'CONVERT' %}-{{ txn.tokens_involved }} tokens -> +&#8377;{{ txn.amount }}{% elif txn.transaction_type == 'PURCHASE' %}-&#8377;{{ txn.amount }}{% if txn.course %} ({{ txn.course.title }}){% endif %}{% else %}+&#8377;{{ txn.amount }}{% endif %}</div>
+              {% if txn.description %}<small class="text-muted d-block mt-1">{{ txn.description }}</small>{% endif %}
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="alert alert-info mb-0">No transactions yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="convertModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Convert Tokens to Rupees</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <p class="text-muted small mb-2">3 tokens = &#8377;1</p>
+      <label for="tokensInput" class="form-label">Tokens to convert</label>
+      <input type="number" class="form-control" id="tokensInput" data-available-tokens="{{ wallet.tokens|default:0 }}" min="3" step="3" placeholder="Minimum 3, multiples of 3">
+      <small class="text-muted">Available: <strong>{{ wallet.tokens }}</strong> tokens</small>
+      <div class="alert alert-info mt-3 mb-0"><span id="conversionInfo">Enter amount to preview conversion.</span></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" onclick="convertTokens()">Convert</button></div>
+  </div></div>
+</div>
+<script>
+const tokensInput = document.getElementById('tokensInput');
+const conversionInfo = document.getElementById('conversionInfo');
+const availableTokens = Number(tokensInput?.dataset.availableTokens || 0);
+if (tokensInput) {
+  tokensInput.addEventListener('input', function () {
+    const tokens = Number(this.value || 0);
+    if (tokens < 3) { conversionInfo.textContent = 'Minimum 3 tokens required.'; return; }
+    if (tokens % 3 !== 0) { conversionInfo.textContent = 'Token amount must be a multiple of 3.'; return; }
+    if (tokens > availableTokens) { conversionInfo.textContent = You only have  tokens.; return; }
+    conversionInfo.textContent = You will receive ?.;
+  });
+}
+function convertTokens() {
+  const tokens = Number(tokensInput.value || 0);
+  if (!tokens || tokens < 3 || tokens % 3 !== 0) { alert('Enter a valid token amount.'); return; }
+  if (tokens > availableTokens) { alert('Insufficient tokens.'); return; }
+  fetch('/api/convert/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') }, body: JSON.stringify({ tokens }) })
+    .then(r => r.json())
+    .then(data => { if (data.success || data.message) { alert(Conversion successful. ? added.); window.location.reload(); } else { alert(data.error || 'Conversion failed.'); } })
+    .catch(() => alert('Error during conversion.'));
+}
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) { cookieValue = decodeURIComponent(cookie.substring(name.length + 1)); break; }
+    }
+  }
+  return cookieValue;
+}
+</script>
+{% endblock %}

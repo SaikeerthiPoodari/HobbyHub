@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block title %}{{ hobby.name }} Tracker - HobbyHub{% endblock %}
+{% block content %}
+<style>
+    .tracker-panel .form-control,
+    .tracker-panel .form-select {
+        background-color: #ffffff;
+        color: #0f172a;
+        border: 1px solid var(--muted-border);
+    }
+    .tracker-panel .form-control::placeholder {
+        color: #64748b;
+    }
+    .tracker-panel .form-control:focus,
+    .tracker-panel .form-select:focus {
+        background-color: #ffffff;
+        color: #0f172a;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.12);
+    }
+    #item-suggestion-box .list-group-item {
+        background: #ffffff;
+        color: #0f172a;
+        border: 1px solid var(--muted-border);
+    }
+    #item-suggestion-box .list-group-item:hover {
+        background: #eff6ff;
+        color: #0f172a;
+    }
+</style>
+
+<div class="fade-in-up">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="mb-1" style="color:#0f172a;">{{ hobby.name }} Tracker</h3>
+            <p class="text-muted mb-0">Track items you want to start, are doing, or completed.</p>
+        </div>
+        <a href="{% url 'hobby_list' %}" class="btn btn-outline-secondary">Back to Hobbies</a>
+    </div>
+
+    <div class="card p-4 mb-4 tracker-panel">
+        <h5 class="mb-3" style="color:#0f172a;">Add Item</h5>
+        <form method="POST" action="{% url 'hobby_item_add' hobby.pk %}">
+            {% csrf_token %}
+            <div class="row g-2">
+                <div class="col-12 col-md-4">
+                    <input
+                        type="text"
+                        id="item-title-input"
+                        name="title"
+                        class="form-control form-control-lg"
+                        placeholder="Item name"
+                        autocomplete="off"
+                        required
+                    >
+                    <div id="item-suggestion-box" class="list-group mt-2" style="display:none; max-height:220px; overflow:auto;"></div>
+                </div>
+                <div class="col-12 col-md-5">
+                    <input type="text" name="notes" class="form-control form-control-lg" placeholder="Optional notes">
+                </div>
+                <div class="col-12 col-md-2">
+                    <select name="status" class="form-select form-select-lg">
+                        <option value="want">Want to Start</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="done">Completed</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-1">
+                    <button class="btn btn-primary btn-lg w-100" type="submit">Add</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-4">
+            <div class="card p-3 h-100">
+                <h6 style="color:#f59e0b;">Want to Start</h6>
+                {% for item in want_items %}
+                <div class="border rounded p-2 mb-2">
+                    <strong style="color:#0f172a;">{{ item.title }}</strong>
+                    {% if item.notes %}<div class="text-muted small">{{ item.notes }}</div>{% endif %}
+                    <div class="d-flex gap-2 mt-2">
+                        <form method="POST" action="{% url 'hobby_item_update_status' item.id %}">{% csrf_token %}<input type="hidden" name="status" value="in_progress"><button class="btn btn-sm btn-outline-secondary" type="submit">Start</button></form>
+                        <form method="POST" action="{% url 'hobby_item_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+                    </div>
+                </div>
+                {% empty %}<p class="text-muted mb-0">No items.</p>{% endfor %}
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card p-3 h-100">
+                <h6 style="color:#6366f1;">In Progress</h6>
+                {% for item in in_progress_items %}
+                <div class="border rounded p-2 mb-2">
+                    <strong style="color:#0f172a;">{{ item.title }}</strong>
+                    {% if item.notes %}<div class="text-muted small">{{ item.notes }}</div>{% endif %}
+                    <div class="d-flex gap-2 mt-2">
+                        <form method="POST" action="{% url 'hobby_item_update_status' item.id %}">{% csrf_token %}<input type="hidden" name="status" value="done"><button class="btn btn-sm btn-outline-secondary" type="submit">Mark Done</button></form>
+                        <form method="POST" action="{% url 'hobby_item_update_status' item.id %}">{% csrf_token %}<input type="hidden" name="status" value="want"><button class="btn btn-sm btn-outline-secondary" type="submit">Move Back</button></form>
+                        <form method="POST" action="{% url 'hobby_item_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+                    </div>
+                </div>
+                {% empty %}<p class="text-muted mb-0">No items.</p>{% endfor %}
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card p-3 h-100">
+                <h6 style="color:#10b981;">Completed</h6>
+                {% for item in done_items %}
+                <div class="border rounded p-2 mb-2">
+                    <strong style="color:#0f172a;">{{ item.title }}</strong>
+                    {% if item.notes %}<div class="text-muted small">{{ item.notes }}</div>{% endif %}
+                    <div class="d-flex gap-2 mt-2">
+                        <form method="POST" action="{% url 'hobby_item_update_status' item.id %}">{% csrf_token %}<input type="hidden" name="status" value="in_progress"><button class="btn btn-sm btn-outline-secondary" type="submit">Reopen</button></form>
+                        <form method="POST" action="{% url 'hobby_item_delete' item.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+                    </div>
+                </div>
+                {% empty %}<p class="text-muted mb-0">No items.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const titleInput = document.getElementById("item-title-input");
+const suggestionBox = document.getElementById("item-suggestion-box");
+const suggestionUrl = "{% url 'hobby_item_suggestions' hobby.pk %}";
+let timer = null;
+
+function renderSuggestions(items) {
+    suggestionBox.innerHTML = "";
+    if (!items.length) {
+        suggestionBox.style.display = "none";
+        return;
+    }
+
+    items.forEach((item) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "list-group-item list-group-item-action";
+        button.textContent = item;
+        button.addEventListener("click", () => {
+            titleInput.value = item;
+            suggestionBox.style.display = "none";
+        });
+        suggestionBox.appendChild(button);
+    });
+    suggestionBox.style.display = "block";
+}
+
+function fetchSuggestions(query) {
+    fetch(`${suggestionUrl}?q=${encodeURIComponent(query)}`, { credentials: "same-origin" })
+        .then((res) => res.json())
+        .then((data) => renderSuggestions(data.suggestions || []))
+        .catch(() => {});
+}
+
+titleInput.addEventListener("input", (e) => {
+    const q = e.target.value || "";
+    clearTimeout(timer);
+    if (q.trim().length < 2) {
+        suggestionBox.style.display = "none";
+        suggestionBox.innerHTML = "";
+        return;
+    }
+    timer = setTimeout(() => fetchSuggestions(q), 120);
+});
+
+document.addEventListener("click", (event) => {
+    if (!suggestionBox.contains(event.target) && event.target !== titleInput) {
+        suggestionBox.style.display = "none";
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.username }} - HobbyHub{% endblock %}
+{% block content %}
+<div class="fade-in-up">
+    <!-- Profile Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-glow">
+                <div class="card-body p-5">
+                    <div class="row align-items-center">
+                        <div class="col-12 col-md-3 text-center mb-4 mb-md-0">
+                            {% if profile.profile_pic %}
+                                <img src="{{ profile.profile_pic.url }}" alt="{{ profile_user.username }}" class="rounded-circle" style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #6366f1;">
+                            {% else %}
+                                <div class="rounded-circle mx-auto" style="width: 150px; height: 150px; background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 60px;">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12 col-md-9">
+                            <h1 class="mb-2" style="color: #6366f1;">{{ profile_user.first_name|default:profile_user.username }}</h1>
+                            <p class="text-muted mb-3"><strong>@{{ profile_user.username }}</strong></p>
+                            {% if profile.bio %}
+                                <p class="mb-4">{{ profile.bio }}</p>
+                            {% else %}
+                                <p class="text-muted mb-4">No bio added yet.</p>
+                            {% endif %}
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-12 col-sm-auto">
+                                    <div class="d-flex align-items-center">
+                                        <span style="color: #6366f1; font-weight: 700; font-size: 1.5rem;">{{ total_posts }}</span>
+                                        <span class="text-muted ms-2">Post{{ total_posts|pluralize }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-auto">
+                                    <div class="d-flex align-items-center">
+                                        <span style="color: #ec4899; font-weight: 700; font-size: 1.5rem;">{{ followers_count }}</span>
+                                        <span class="text-muted ms-2">Follower{{ followers_count|pluralize }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-auto">
+                                    <div class="d-flex align-items-center">
+                                        <span style="color: #10b981; font-weight: 700; font-size: 1.5rem;">{{ following_count }}</span>
+                                        <span class="text-muted ms-2">Following</span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-auto">
+                                    <div class="d-flex align-items-center">
+                                        <span style="color: #f59e0b; font-weight: 700; font-size: 1.5rem;">{{ total_hobbies }}</span>
+                                        <span class="text-muted ms-2">Hobbies</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if is_own_profile %}
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'edit_profile' %}" class="btn btn-primary"><i class="bi bi-pencil-square"></i> Edit Profile</a>
+                                    {% if user_hobbies %}
+                                        <a href="{% url 'hobby_list' %}" class="btn btn-outline-light"><i class="bi bi-star-fill"></i> Manage Hobbies</a>
+                                    {% else %}
+                                        <a href="{% url 'hobby_create' %}" class="btn btn-outline-light"><i class="bi bi-plus-lg"></i> Add Your First Hobby</a>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <button class="btn btn-primary" onclick="toggleFollow()"><i class="bi bi-person-plus-fill"></i> <span id="followBtn">
+                                    {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                                </span></button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-5">
+        <div class="col-12 col-sm-6 col-lg-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-4">
+                    <i class="bi bi-heart-fill" style="color: #ef4444; font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                    <h6 class="text-muted mb-2">Total Likes Received</h6>
+                    <h2 style="color:#ef4444;font-weight:700;">{{ total_likes }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-4">
+                    <i class="bi bi-chat-dots-fill" style="color: #6366f1; font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                    <h6 class="text-muted mb-2">Comments Made</h6>
+                    <h2 style="color:#6366f1;font-weight:700;">{{ total_comments }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-4">
+                    <i class="bi bi-check-circle-fill" style="color: #10b981; font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                    <h6 class="text-muted mb-2">Completed Items</h6>
+                    <h2 style="color:#10b981;font-weight:700;">{{ completed_hobby_items }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body py-4">
+                    <i class="bi bi-zap-fill" style="color: #f59e0b; font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                    <h6 class="text-muted mb-2">In Progress</h6>
+                    <h2 style="color:#f59e0b;font-weight:700;">{{ in_progress_hobby_items }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hobbies Section -->
+    {% if user_hobbies %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h4 class="mb-4" style="color: #e2e8f0;"><i class="bi bi-star-fill" style="color: #f59e0b;"></i> Hobbies</h4>
+            <div class="row">
+                {% for hobby in user_hobbies %}
+                <div class="col-12 col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 border-0">
+                        <div class="card-body">
+                            <h5 class="card-title mb-2" style="color: #e2e8f0;">{{ hobby.name }}</h5>
+                            {% if hobby.description %}
+                                <p class="card-text text-muted mb-3">{{ hobby.description }}</p>
+                            {% endif %}
+                            <div class="mb-3">
+                                <small class="text-muted">Created: {{ hobby.created_at|date:"M d, Y" }}</small>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <span class="badge bg-info">{{ hobby.items.count }} Items</span>
+                            </div>
+                            {% if is_own_profile %}
+                            <div class="mt-3 d-grid gap-2">
+                                <a href="{% url 'hobby_tracker' hobby.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-graph-up"></i> View Tracker</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Posts Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h4 class="mb-4" style="color: #e2e8f0;"><i class="bi bi-chat-dots-fill" style="color: #6366f1;"></i> Posts ({{ total_posts }})</h4>
+            {% if user_posts %}
+                <div class="row">
+                    {% for post in user_posts %}
+                    <div class="col-12 mb-4">
+                        <div class="card border-0 h-100">
+                            <div class="card-body">
+                                <h5 class="card-title mb-2" style="color: #e2e8f0;">{{ post.title }}</h5>
+                                <p class="card-text text-muted mb-3">{{ post.content|truncatewords:50 }}</p>
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar"></i> {{ post.created_at|date:"M d, Y" }}
+                                    </small>
+                                    <div class="d-flex gap-3">
+                                        <span class="text-muted">
+                                            <i class="bi bi-heart-fill" style="color: #ef4444;"></i> {{ post.total_likes }}
+                                        </span>
+                                        <span class="text-muted">
+                                            <i class="bi bi-chat-dots" style="color: #6366f1;"></i> {{ post.comments.count }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <a href="{% url 'post_list' %}" class="btn btn-sm btn-primary">View Post</a>
+                                    {% if is_own_profile %}
+                                        <button class="btn btn-sm btn-danger">Delete</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info" role="alert">
+                    <i class="bi bi-info-circle"></i> No posts yet. {% if is_own_profile %}<a href="{% url 'post_create' %}" class="alert-link">Create your first post</a>{% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Comments Section -->
+    {% if recent_comments %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h4 class="mb-4" style="color: #e2e8f0;"><i class="bi bi-chat-left-quote-fill" style="color: #a78bfa;"></i> Recent Comments</h4>
+            <div class="row">
+                {% for comment in recent_comments|slice:":5" %}
+                <div class="col-12 mb-3">
+                    <div class="card border-0">
+                        <div class="card-body">
+                            <h6 class="mb-2" style="color: #e2e8f0;">On: {{ comment.post.title|truncatewords:20 }}</h6>
+                            <p class="mb-2 text-muted">{{ comment.content|truncatewords:30 }}</p>
+                            <small class="text-muted">{{ comment.created_at|date:"M d, Y \a\t g:i A" }}</small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Hobby Items Progress -->
+    {% if hobby_items %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h4 class="mb-4" style="color: #e2e8f0;"><i class="bi bi-list-check" style="color: #10b981;"></i> Hobby Items Progress</h4>
+            
+            <!-- Want to Start -->
+            {% if want_items %}
+            <div class="mb-4">
+                <h6 style="color: #cbd5e1;" class="mb-3">Want to Start ({{ want_items|length }})</h6>
+                <div class="row">
+                    {% for item in want_items|slice:":6" %}
+                    <div class="col-12 col-md-6 col-lg-4 mb-3">
+                        <div class="card border-start border-warning h-100">
+                            <div class="card-body">
+                                <h6 class="card-title mb-2" style="color: #e2e8f0;">{{ item.title }}</h6>
+                                <p class="card-text text-muted small">{{ item.hobby.name }}</p>
+                                {% if item.notes %}
+                                    <p class="card-text text-muted small">{{ item.notes|truncatewords:15 }}</p>
+                                {% endif %}
+                                <span class="badge bg-warning">Want to Start</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- In Progress -->
+            {% if in_progress_items %}
+            <div class="mb-4">
+                <h6 style="color: #cbd5e1;" class="mb-3">In Progress ({{ in_progress_items|length }})</h6>
+                <div class="row">
+                    {% for item in in_progress_items|slice:":6" %}
+                    <div class="col-12 col-md-6 col-lg-4 mb-3">
+                        <div class="card border-start border-info h-100">
+                            <div class="card-body">
+                                <h6 class="card-title mb-2" style="color: #e2e8f0;">{{ item.title }}</h6>
+                                <p class="card-text text-muted small">{{ item.hobby.name }}</p>
+                                {% if item.notes %}
+                                    <p class="card-text text-muted small">{{ item.notes|truncatewords:15 }}</p>
+                                {% endif %}
+                                <span class="badge bg-info">In Progress</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Completed -->
+            {% if completed_items %}
+            <div class="mb-4">
+                <h6 style="color: #cbd5e1;" class="mb-3">Completed ({{ completed_items|length }})</h6>
+                <div class="row">
+                    {% for item in completed_items|slice:":6" %}
+                    <div class="col-12 col-md-6 col-lg-4 mb-3">
+                        <div class="card border-start border-success h-100">
+                            <div class="card-body">
+                                <h6 class="card-title mb-2" style="color: #e2e8f0;"><i class="bi bi-check-circle-fill" style="color: #10b981;"></i> {{ item.title }}</h6>
+                                <p class="card-text text-muted small">{{ item.hobby.name }}</p>
+                                {% if item.notes %}
+                                    <p class="card-text text-muted small">{{ item.notes|truncatewords:15 }}</p>
+                                {% endif %}
+                                <span class="badge bg-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+    function toggleFollow() {
+        const followBtn = document.getElementById('followBtn');
+        const button = event.target.closest('button');
+        
+        fetch("{% url 'toggle_follow' profile_user.id %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        }).then(response => response.json())
+        .then(data => {
+            if (data.following) {
+                followBtn.textContent = 'Unfollow';
+                button.classList.remove('btn-outline-light');
+                button.classList.add('btn-primary');
+            } else {
+                followBtn.textContent = 'Follow';
+                button.classList.add('btn-outline-light');
+                button.classList.remove('btn-primary');
+            }
+        });
+    }
+</script>
+{% endblock %}

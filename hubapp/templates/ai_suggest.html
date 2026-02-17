@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Hobby Suggestion - HobbyHub{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="mb-3">
+                    <i class="bi bi-robot" style="color: #6366f1; font-size: 2.5rem;"></i>
+                </h1>
+                <h2>Discover Your Next Hobby</h2>
+                <p class="text-muted lead">Let our AI suggest hobbies based on your interests</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <!-- AI Suggestion Card -->
+        <div class="col-12 col-lg-8">
+            <div class="card shadow-glow mb-5">
+                <div class="card-body p-5">
+                    <h5 class="mb-4">What interests you?</h5>
+                    
+                    <form id="suggestion-form" class="mb-4">
+                        <div class="input-group input-group-lg mb-3">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" 
+                                   id="prompt" 
+                                   class="form-control border-start-0" 
+                                   placeholder="e.g., I like technology and gaming..."
+                                   required>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-wand2"></i> Get Suggestions
+                                </button>
+                            </div>
+                            <div class="col-auto">
+                                <button type="reset" class="btn btn-secondary btn-lg">
+                                    <i class="bi bi-arrow-clockwise"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Loading Spinner -->
+                        <div id="loading" class="text-center" style="display: none;">
+                            <div class="spinner mb-3"></div>
+                            <p class="text-muted">Our AI is thinking...</p>
+                        </div>
+                    </form>
+
+                    <!-- Suggestions Display -->
+                    <div id="result-container" style="display: none;">
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            <h5>Based on your interests, we suggest:</h5>
+                            <div id="result" class="mt-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Error Display -->
+                    <div id="error-container" style="display: none;">
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                            <span id="error-message"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suggested Categories -->
+            <div class="mb-5">
+                <h5 class="mb-4">Popular Categories</h5>
+                <div class="row g-3">
+                    <div class="col-6 col-md-4">
+                        <button class="btn btn-outline-light w-100 py-3 category-btn" data-category="Creative Arts">
+                            <i class="bi bi-palette"></i><br>
+                            <small>Creative Arts</small>
+                        </button>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <button class="btn btn-outline-light w-100 py-3 category-btn" data-category="Sports & Fitness">
+                            <i class="bi bi-bicycle"></i><br>
+                            <small>Sports & Fitness</small>
+                        </button>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <button class="btn btn-outline-light w-100 py-3 category-btn" data-category="Technology">
+                            <i class="bi bi-laptop"></i><br>
+                            <small>Technology</small>
+                        </button>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <button class="btn btn-outline-light w-100 py-3 category-btn" data-category="Music">
+                            <i class="bi bi-music-note-beamed"></i><br>
+                            <small>Music</small>
+                        </button>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <button class="btn btn-outline-light w-100 py-3 category-btn" data-category="Cooking">
+                            <i class="bi bi-cup-hot"></i><br>
+                            <small>Cooking</small>
+                        </button>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <button class="btn btn-outline-light w-100 py-3 category-btn" data-category="Outdoor Activities">
+                            <i class="bi bi-tree"></i><br>
+                            <small>Outdoor</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works -->
+            <div class="card bg-transparent border-secondary">
+                <div class="card-body">
+                    <h6 class="mb-4">
+                        <i class="bi bi-lightbulb-fill" style="color: #f59e0b;"></i> How It Works
+                    </h6>
+                    <ol class="list-unstyled">
+                        <li class="mb-3">
+                            <span class="badge badge-primary me-2">1</span>
+                            <strong>Describe</strong> your interests and current hobbies
+                        </li>
+                        <li class="mb-3">
+                            <span class="badge badge-primary me-2">2</span>
+                            <strong>Wait</strong> for our AI to analyze your preferences
+                        </li>
+                        <li>
+                            <span class="badge badge-primary me-2">3</span>
+                            <strong>Explore</strong> the suggested hobbies and find a new passion
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('suggestion-form');
+    const promptInput = document.getElementById('prompt');
+    const resultContainer = document.getElementById('result-container');
+    const resultDiv = document.getElementById('result');
+    const errorContainer = document.getElementById('error-container');
+    const errorMessage = document.getElementById('error-message');
+    const loadingDiv = document.getElementById('loading');
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        getSuggestion();
+    });
+
+    // Category button clicks
+    document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            promptInput.value = 'I am interested in ' + this.getAttribute('data-category');
+            getSuggestion();
+        });
+    });
+
+    function getSuggestion() {
+        const prompt = promptInput.value.trim();
+        
+        if (!prompt) {
+            showError('Please enter your interests');
+            return;
+        }
+
+        // Show loading state
+        loadingDiv.style.display = 'block';
+        resultContainer.style.display = 'none';
+        errorContainer.style.display = 'none';
+
+        fetch("/ai/api/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": document.querySelector('[name="csrfmiddlewaretoken"]')?.value || ''
+            },
+            body: JSON.stringify({ prompt: prompt })
+        })
+        .then(response => response.json())
+        .then(data => {
+            loadingDiv.style.display = 'none';
+            
+            if (data.response) {
+                displayResult(data.response);
+                resultContainer.style.display = 'block';
+            } else {
+                showError(data.error || 'Failed to get suggestions. Please try again.');
+            }
+        })
+        .catch(error => {
+            loadingDiv.style.display = 'none';
+            showError('Network error: ' + error.message);
+        });
+    }
+
+    function displayResult(suggestion) {
+        const lines = suggestion.split('\n').filter(line => line.trim());
+        const html = lines.map(line => {
+            if (line.startsWith('•') || line.startsWith('-')) {
+                return '<div class="mb-2"><i class="bi bi-star-fill" style="color: #6366f1;"></i> ' + line.substring(1).trim() + '</div>';
+            }
+            return '<p class="mb-3">' + line + '</p>';
+        }).join('');
+        
+        resultDiv.innerHTML = html;
+    }
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorContainer.style.display = 'block';
+        resultContainer.style.display = 'none';
+        loadingDiv.style.display = 'none';
+    }
+
+    // Auto-focus
+    promptInput.focus();
+</script>
+{% endblock %}
+

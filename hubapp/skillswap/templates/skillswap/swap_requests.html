@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block title %}Swap Requests - HobbyHub{% endblock %}
+{% block content %}
+<style>
+  .request-card {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    background: rgba(15, 23, 42, 0.7);
+  }
+  .request-card:hover {
+    border-color: rgba(99, 102, 241, 0.5);
+    box-shadow: 0 5px 20px rgba(99, 102, 241, 0.15);
+  }
+  .status-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .status-pending { background-color: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+  .status-accepted { background-color: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .status-rejected { background-color: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+  .skill-badge {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.85rem;
+    margin: 0.25rem;
+  }
+  .skill-offer { background-color: rgba(16, 185, 129, 0.2); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.5); }
+  .skill-want { background-color: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5); }
+  .user-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #94a3b8;
+  }
+  .empty-state i { font-size: 2.5rem; margin-bottom: 1rem; color: #475569; }
+</style>
+
+<div class="container py-5">
+  <!-- Header -->
+  <div class="mb-5">
+    <h1 class="mb-2" style="color: #6366f1;"><i class="bi bi-inbox"></i> Swap Requests</h1>
+    <p class="text-muted">Manage incoming and outgoing skill swap requests, connect with community members, and start learning together.</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- INCOMING REQUESTS -->
+    <div class="col-12 col-lg-6">
+      <div class="mb-4">
+        <h3 class="mb-1"><i class="bi bi-envelope-open-fill"></i> Incoming Requests</h3>
+        <p class="text-muted small">Requests from others wanting to learn your skills</p>
+      </div>
+
+      {% if incoming %}
+        <div class="d-flex flex-column gap-3">
+          {% for request in incoming %}
+            <div class="request-card p-4">
+              <!-- Header with User -->
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center">
+                  <div class="user-avatar me-2">{{ request.sender.username|first|upper }}</div>
+                  <div>
+                    <h6 class="mb-0">
+                      <a href="{% url 'user_profile' request.sender.username %}" style="color: #e2e8f0; text-decoration: none;">
+                        {{ request.sender.username }}
+                      </a>
+                    </h6>
+                    <small class="text-muted">@{{ request.sender.username }}</small>
+                  </div>
+                </div>
+                <span class="status-badge status-{{ request.status }}">{{ request.status }}</span>
+              </div>
+
+              <!-- Skills Details -->
+              <div class="mb-3 pb-3 border-bottom" style="border-color: rgba(99, 102, 241, 0.2);">
+                <p class="mb-2"><small style="color: #cbd5e1;"><i class="bi bi-arrow-left-right"></i> <strong>Skill Exchange</strong></small></p>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <span class="skill-badge skill-offer">{{ request.offered_skill.name }}</span>
+                  <i class="bi bi-arrow-right text-muted"></i>
+                  <span class="skill-badge skill-want">{{ request.requested_skill.name }}</span>
+                </div>
+                {% if request.offered_skill.description or request.requested_skill.description %}
+                  <div class="mt-2 small text-muted">
+                    {% if request.offered_skill.description %}
+                      <p class="mb-1"><strong>{{ request.offered_skill.name }}:</strong> {{ request.offered_skill.description }}</p>
+                    {% endif %}
+                    {% if request.requested_skill.description %}
+                      <p class="mb-0"><strong>{{ request.requested_skill.name }}:</strong> {{ request.requested_skill.description }}</p>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- Actions -->
+              {% if request.status == 'pending' %}
+                <div class="row g-2">
+                  <div class="col-6">
+                    <form method="post" action="{% url 'skills:accept_request' request.id %}" class="w-100">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-success w-100 btn-sm">
+                        <i class="bi bi-check-circle"></i> Accept
+                      </button>
+                    </form>
+                  </div>
+                  <div class="col-6">
+                    <form method="post" action="{% url 'skills:reject_request' request.id %}" class="w-100">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger w-100 btn-sm">
+                        <i class="bi bi-x-circle"></i> Reject
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              {% elif request.status == 'accepted' %}
+                <div class="alert alert-success alert-sm py-2 mb-0">
+                  <i class="bi bi-check-circle"></i> <small>Accepted! Check your <a href="{% url 'chat_room' request.sender.username %}" style="color: inherit; text-decoration: underline;">chat</a> to coordinate.</small>
+                </div>
+              {% else %}
+                <div class="alert alert-danger alert-sm py-2 mb-0">
+                  <i class="bi bi-x-circle"></i> <small>This request has been {{ request.status }}.</small>
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="bi bi-inbox"></i>
+          <h6 class="mt-3">No Incoming Requests</h6>
+          <p class="text-muted small">When someone wants to swap with you, they'll show up here.</p>
+          <a href="{% url 'skills:skill_list' %}" class="btn btn-primary btn-sm mt-3"><i class="bi bi-globe"></i> Browse Skills</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- OUTGOING REQUESTS -->
+    <div class="col-12 col-lg-6">
+      <div class="mb-4">
+        <h3 class="mb-1"><i class="bi bi-send"></i> Outgoing Requests</h3>
+        <p class="text-muted small">Requests you've sent to other members</p>
+      </div>
+
+      {% if outgoing %}
+        <div class="d-flex flex-column gap-3">
+          {% for request in outgoing %}
+            <div class="request-card p-4">
+              <!-- Header with User -->
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center">
+                  <div class="user-avatar me-2">{{ request.receiver.username|first|upper }}</div>
+                  <div>
+                    <h6 class="mb-0">
+                      <a href="{% url 'user_profile' request.receiver.username %}" style="color: #e2e8f0; text-decoration: none;">
+                        {{ request.receiver.username }}
+                      </a>
+                    </h6>
+                    <small class="text-muted">@{{ request.receiver.username }}</small>
+                  </div>
+                </div>
+                <span class="status-badge status-{{ request.status }}">{{ request.status }}</span>
+              </div>
+
+              <!-- Skills Details -->
+              <div class="mb-3 pb-3 border-bottom" style="border-color: rgba(99, 102, 241, 0.2);">
+                <p class="mb-2"><small style="color: #cbd5e1;"><i class="bi bi-arrow-left-right"></i> <strong>Your Offer</strong></small></p>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <span class="skill-badge skill-offer">{{ request.offered_skill.name }}</span>
+                  <i class="bi bi-arrow-right text-muted"></i>
+                  <span class="skill-badge skill-want">{{ request.requested_skill.name }}</span>
+                </div>
+                {% if request.offered_skill.description or request.requested_skill.description %}
+                  <div class="mt-2 small text-muted">
+                    {% if request.offered_skill.description %}
+                      <p class="mb-1"><strong>{{ request.offered_skill.name }}:</strong> {{ request.offered_skill.description }}</p>
+                    {% endif %}
+                    {% if request.requested_skill.description %}
+                      <p class="mb-0"><strong>{{ request.requested_skill.name }}:</strong> {{ request.requested_skill.description }}</p>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- Status Info -->
+              {% if request.status == 'pending' %}
+                <div class="alert alert-info alert-sm py-2 mb-0">
+                  <i class="bi bi-hourglass-split"></i> <small>Waiting for {{ request.receiver.username }}'s response...</small>
+                </div>
+              {% elif request.status == 'accepted' %}
+                <div class="alert alert-success alert-sm py-2 mb-0">
+                  <i class="bi bi-check-circle"></i> <small>Accepted! Check your <a href="{% url 'chat_room' request.receiver.username %}" style="color: inherit; text-decoration: underline;">chat</a> to coordinate.</small></div>
+              {% else %}
+                <div class="alert alert-danger alert-sm py-2 mb-0">
+                  <i class="bi bi-x-circle"></i> <small>{{ request.receiver.username }} declined this request.</small>
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="bi bi-send"></i>
+          <h6 class="mt-3">No Outgoing Requests</h6>
+          <p class="text-muted small">Start by browsing and proposing swaps with community members.</p>
+          <a href="{% url 'skills:skill_list' %}" class="btn btn-primary btn-sm mt-3"><i class="bi bi-globe"></i> Browse Community Skills</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

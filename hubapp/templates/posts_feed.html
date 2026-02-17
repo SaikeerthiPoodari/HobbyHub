@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Feed - HobbyHub{% endblock %}
+{% block content %}
+<div class="fade-in-up">
+    <div class="row align-items-center mb-4">
+        <div class="col-12 col-md-8">
+            <h3 class="mb-1" style="color:#0f172a;">Community Feed</h3>
+            <p class="text-muted mb-0">Discover what others are sharing.</p>
+        </div>
+        <div class="col-12 col-md-4 mt-3 mt-md-0 text-md-end">
+            <a href="{% url 'post_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Create Post
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12 col-lg-8 mb-4 mb-lg-0">
+            {% for post in posts %}
+            <div class="card mb-3 shadow-glow">
+                <div class="card-body">
+                    <h5 style="color:#0f172a;">{{ post.title }}</h5>
+                    <p class="mb-2 text-muted">by {{ post.author.username }} | {{ post.created_at|date:"M d, Y H:i" }}</p>
+                    <p style="color:#334155;">{{ post.content }}</p>
+                    <button type="button" class="btn btn-sm btn-outline-secondary like-btn" onclick="likePost({{ post.id }})">
+                        <i class="bi bi-heart-fill"></i>
+                        <span class="like-count-{{ post.id }}">{{ post.like_count }}</span> Likes
+                    </button>
+
+                    <hr class="my-3">
+                    <h6 style="color:#0f172a;">Comments</h6>
+                    {% if post.recent_comments %}
+                        {% for comment in post.recent_comments %}
+                        <div class="border rounded p-2 mb-2">
+                            <strong style="color:#0f172a;">{{ comment.author.username }}</strong>
+                            <small class="text-muted ms-2">{{ comment.created_at|date:"M d, Y H:i" }}</small>
+                            <div style="color:#334155;">{{ comment.content }}</div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-2">No comments yet.</p>
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'add_comment' post.id %}" class="mt-2">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="text" name="content" class="form-control" placeholder="Write a comment..." required>
+                            <button class="btn btn-primary" type="submit">Comment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="card p-4"><p class="text-muted mb-0">No posts yet.</p></div>
+            {% endfor %}
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card shadow-glow">
+                <div class="card-body">
+                    <h6 class="mb-3" style="color:#0f172a;"><i class="bi bi-people-fill"></i> Suggested Users </h6>
+                    {% for profile_user in suggested_users %}
+                    <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
+                        <div>
+                            <strong style="color:#0f172a;">{{ profile_user.username }}</strong>
+                        </div>
+                        <form method="POST" action="{% url 'toggle_follow' profile_user.id %}">
+                            {% csrf_token %}
+                            {% if profile_user.is_following %}
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">Unfollow</button>
+                            {% else %}
+                            <button class="btn btn-sm btn-primary" type="submit">Follow</button>
+                            {% endif %}
+                        </form>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No suggestions yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+function likePost(postId) {
+  const token = getCookie('csrftoken') || document.querySelector('[name="csrfmiddlewaretoken"]')?.value || '';
+  fetch(`/posts/like/${postId}/`, {
+    method: 'POST',
+    headers: {'X-CSRFToken': token, 'X-Requested-With': 'XMLHttpRequest'},
+    credentials: 'same-origin'
+  })
+  .then(r => {
+    if (!r.ok) {
+      throw new Error(`Like failed (${r.status})`);
+    }
+    return r.json();
+  })
+  .then(data => {
+    if (data.total_likes !== undefined) {
+      document.querySelector(`.like-count-${postId}`).textContent = data.total_likes;
+    }
+  })
+  .catch(() => {
+    alert('Unable to update like right now. Refresh and try again.');
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}{% if form.instance.pk %}Edit Hobby{% else %}Add Hobby{% endif %} - HobbyHub{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card p-4">
+      <h4 class="mb-3">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Hobby</h4>
+      <p class="text-muted mb-4">Type at least 2 letters to see popular hobby suggestions.</p>
+      <form method="POST">{% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Hobby Name</label>
+          <input type="text" id="hobby-name-input" class="form-control form-control-lg" name="name" value="{{ form.name.value|default:'' }}" autocomplete="off" required>
+          <div id="hobby-suggestion-box" class="list-group mt-2" style="display:none; max-height:240px; overflow:auto;"></div>
+          <small class="text-muted">Suggestions match what users commonly track.</small>
+        </div>
+        <div class="mb-3"><label class="form-label">Description (Optional)</label><textarea class="form-control form-control-lg" name="description" rows="5">{{ form.description.value|default:'' }}</textarea></div>
+        <div class="d-flex gap-2"><button class="btn btn-primary btn-lg" type="submit">Save Hobby</button><a class="btn btn-outline-light btn-lg" href="{% url 'hobby_list' %}">Back</a></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const hobbyInput = document.getElementById("hobby-name-input");
+const hobbyBox = document.getElementById("hobby-suggestion-box");
+const hobbyOptions = [{% for hobby_name in hobby_suggestions %}"{{ hobby_name|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
+
+function showHobbySuggestions(query) {
+    const q = (query || "").toLowerCase().trim();
+    hobbyBox.innerHTML = "";
+    if (q.length < 2) {
+        hobbyBox.style.display = "none";
+        return;
+    }
+
+    const starts = hobbyOptions.filter((name) => name.toLowerCase().startsWith(q));
+    const contains = hobbyOptions.filter((name) => name.toLowerCase().includes(q) && !starts.includes(name));
+    const results = starts.concat(contains).slice(0, 8);
+
+    if (!results.length) {
+        hobbyBox.style.display = "none";
+        return;
+    }
+
+    results.forEach((name) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "list-group-item list-group-item-action";
+        button.textContent = name;
+        button.addEventListener("click", () => {
+            hobbyInput.value = name;
+            hobbyBox.style.display = "none";
+        });
+        hobbyBox.appendChild(button);
+    });
+    hobbyBox.style.display = "block";
+}
+
+hobbyInput.addEventListener("input", (e) => showHobbySuggestions(e.target.value));
+document.addEventListener("click", (event) => {
+    if (!hobbyBox.contains(event.target) && event.target !== hobbyInput) {
+        hobbyBox.style.display = "none";
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Welcome - HobbyHub{% endblock %}
+{% block content %}
+<style>
+  .landing-brand {
+    color: #0f172a;
+    text-shadow: none;
+    font-weight: 700;
+  }
+  .landing-brand i {
+    color: var(--primary-color);
+  }
+  .landing-hero {
+    background: linear-gradient(135deg, rgba(29, 78, 216, 0.08), rgba(37, 99, 235, 0.03));
+    border: 1px solid var(--muted-border);
+  }
+  .landing-subtext {
+    color: #475569 !important;
+  }
+</style>
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="col-12 col-lg-8">
+    <div class="card p-4 text-center landing-hero">
+      <h1 class="mb-3 landing-brand"><i class="bi bi-bullseye"></i> HobbyHub</h1>
+      <p class="landing-subtext mb-4">Track your interests and connect with people sharing similar hobbies.</p>
+      <div class="d-grid d-md-flex gap-3 justify-content-center">
+        <a class="btn btn-primary btn-lg" href="{% url 'register' %}">Create Account</a>
+        <a class="btn btn-outline-primary btn-lg" href="{% url 'login' %}">Log In</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
